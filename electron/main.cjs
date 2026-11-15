@@ -1,5 +1,5 @@
 const path = require("node:path");
-const { app, BrowserWindow, dialog } = require("electron");
+const { app, BrowserWindow, Menu, dialog, shell } = require("electron");
 const { startServer } = require("../server/index.cjs");
 
 let serverHandle;
@@ -24,6 +24,23 @@ async function createWindow() {
       sandbox: true
     }
   });
+
+  if (process.platform === "win32") {
+    mainWindow.setMenu(Menu.buildFromTemplate([
+      {
+        label: "GROW",
+        submenu: [
+          {
+            label: "Открыть в браузере",
+            click: () => shell.openExternal(serverHandle.url).catch((error) => {
+              dialog.showErrorBox("Не удалось открыть браузер", error.message);
+            })
+          },
+          { role: "quit", label: "Выход" }
+        ]
+      }
+    ]));
+  }
 
   await mainWindow.loadURL(serverHandle.url);
 }
