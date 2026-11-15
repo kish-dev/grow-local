@@ -1,0 +1,52 @@
+{
+  "name": "grow-local",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local desktop planner for Windows and macOS",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "dev": "electron .",
+    "server": "node server/index.cjs",
+    "test": "node --test tests/store-behavior.mjs && node tests/ui-smoke.mjs",
+    "test:store": "node --test tests/store-behavior.mjs",
+    "test:ui": "node tests/ui-smoke.mjs",
+    "build": "electron-builder",
+    "build:win": "electron-builder --win nsis --x64",
+    "build:mac": "electron-builder --mac dmg --arm64 --x64"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  },
+  "devDependencies": {
+    "electron": "^31.7.7",
+    "electron-builder": "^24.13.3",
+    "playwright": "^1.61.1"
+  },
+  "build": {
+    "appId": "local.grow.desktop",
+    "productName": "GROW Local",
+    "afterPack": "./scripts/sign-local-mac.cjs",
+    "files": [
+      "electron/**/*",
+      "server/**/*",
+      "renderer/**/*",
+      "package.json"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": "nsis"
+    },
+    "mac": {
+      "target": "dmg",
+      "identity": null
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
+  }
+}
